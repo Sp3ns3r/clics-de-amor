@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clics de Amor 💖</title>
+
+<style>
+/* 🌙 Fondo nocturno */
+body {
+    margin: 0;
+    height: 100vh;
+    background: radial-gradient(circle at top, #1b2b4f, #020111);
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+/* ⭐ Estrellas */
+.estrellas {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(1px 1px at 15% 20%, white, transparent),
+        radial-gradient(1px 1px at 35% 50%, white, transparent),
+        radial-gradient(1px 1px at 60% 30%, white, transparent),
+        radial-gradient(1px 1px at 80% 70%, white, transparent);
+    animation: parpadeo 4s infinite alternate;
+    z-index: 0;
+}
+
+@keyframes parpadeo {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+}
+
+/* 💑 Pareja */
+.pareja {
+    position: absolute;
+    bottom: 5%;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 160px;
+    transition: gap 2.5s ease-in-out;
+    z-index: 1;
+}
+
+.pareja.unidos {
+    gap: 25px;
+}
+
+.persona {
+    width: 60px;
+    height: 140px;
+    background: black;
+    border-radius: 50px 50px 20px 20px;
+    position: relative;
+}
+
+.persona::before {
+    content: "";
+    position: absolute;
+    top: -45px;
+    left: 8px;
+    width: 45px;
+    height: 45px;
+    background: black;
+    border-radius: 50%;
+}
+
+/* 💖 Contenedor */
+.contenedor {
+    text-align: center;
+    color: white;
+    z-index: 2;
+    padding: 10px;
+}
+
+/* ❤️ Corazón */
+.corazon {
+    font-size: 90px;
+    cursor: pointer;
+    animation: latir 1.5s infinite;
+    background: transparent;
+    border: none;
+    text-shadow: 0 0 15px rgba(255,255,255,0.8);
+}
+
+@keyframes latir {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+/* 📊 Barra */
+.barra {
+    width: 220px;
+    height: 16px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    margin: 15px auto;
+}
+
+.progreso {
+    height: 100%;
+    width: 0%;
+    background: white;
+    transition: width 0.3s;
+}
+
+.texto {
+    font-size: 16px;
+}
+
+/* 💌 Carta */
+.carta {
+    display: none;
+    background: white;
+    color: #ff4f7b;
+    padding: 18px;
+    border-radius: 18px;
+    max-width: 300px;
+    margin-top: 15px;
+    animation: aparecer 1s ease;
+    text-align: left;
+    font-size: 14px;
+}
+
+@keyframes aparecer {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* 📱 Responsive móvil */
+@media (max-width: 420px) {
+    .corazon { font-size: 70px; }
+    .barra { width: 180px; }
+    .persona { width: 50px; height: 120px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="estrellas"></div>
+
+<div class="pareja">
+    <div class="persona"></div>
+    <div class="persona"></div>
+</div>
+
+<div class="contenedor">
+    <button class="corazon" id="boton">❤️</button>
+
+    <div class="barra">
+        <div class="progreso" id="progreso"></div>
+    </div>
+
+    <div class="texto" id="texto">0% de amor</div>
+
+    <div class="carta" id="carta">
+        <h3>Para: Prisley Alexandra 💌</h3>
+        <p>
+            Aunque estemos lejos,<br>
+            cada latido me acerca a ti.<br><br>
+            Este amor aprende a esperar,<br>
+            porque sabe que vales cada segundo.<br><br>
+            La distancia no apaga lo verdadero.
+        </p>
+        <p><strong>att. Jhon Rumaldo Velasquez</strong></p>
+    </div>
+</div>
+
+<!-- 🎵 Música SIN copyright -->
+<audio id="musica" preload="auto">
+    <source src="https://cdn.pixabay.com/download/audio/2022/10/03/audio_946b40a3d1.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let nivel = 0;
+const progreso = document.getElementById("progreso");
+const texto = document.getElementById("texto");
+const carta = document.getElementById("carta");
+const boton = document.getElementById("boton");
+const pareja = document.querySelector(".pareja");
+const musica = document.getElementById("musica");
+
+function cargarAmor() {
+    if (nivel >= 100) return;
+
+    nivel += 10;
+    progreso.style.width = nivel + "%";
+    texto.innerText = nivel + "% de amor";
+
+    if (nivel >= 100) {
+        texto.innerText = "Amor completo 💖";
+        carta.style.display = "block";
+        pareja.classList.add("unidos");
+
+        musica.currentTime = 0;
+        musica.play(); // ✅ FUNCIONA EN MÓVIL
+    }
+}
+
+boton.addEventListener("click", cargarAmor);
+</script>
+
+</body>
+</html>
