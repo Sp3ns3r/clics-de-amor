@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Para Ti</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    font-family:Arial,sans-serif;
+    background:#120018;
+    color:white;
+}
+
+.background{
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle at top, rgba(255,80,160,.25), transparent 60%),
+        radial-gradient(circle at bottom, rgba(120,80,255,.25), transparent 60%),
+        #120018;
+    z-index:0;
+}
+
+canvas{
+    position:fixed;
+    inset:0;
+    z-index:1;
+}
+
+/* PERSONAJES */
+.couple{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    display:flex;
+    gap:40px;
+    opacity:0;
+    z-index:2;
+    transition:opacity 1.5s ease;
+}
+.couple.show{opacity:1;}
+
+.person{
+    width:80px;
+    height:160px;
+    border-radius:40px 40px 20px 20px;
+    background:linear-gradient(#ff4d8d,#ff7ab3);
+}
+.person.right{transform:scaleX(-1);}
+
+/* CARTA */
+.card{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%) scale(0.85);
+    width:90%;
+    max-width:520px;
+    background:rgba(0,0,0,.65);
+    border-radius:20px;
+    padding:22px;
+    text-align:center;
+    opacity:0;
+    z-index:3;
+    transition:all 1s ease;
+}
+.card.show{
+    opacity:1;
+    transform:translate(-50%,-50%) scale(1);
+}
+
+.to{font-size:1.4em;margin-bottom:10px}
+.text{line-height:1.6}
+.from{margin-top:15px;font-style:italic;opacity:.85}
+
+.hint{
+    position:fixed;
+    bottom:15px;
+    width:100%;
+    text-align:center;
+    opacity:.6;
+    z-index:3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="background"></div>
+<canvas id="canvas"></canvas>
+
+<div class="couple" id="couple">
+    <div class="person"></div>
+    <div class="person right"></div>
+</div>
+
+<div class="card" id="card">
+    <div class="to">Para: Prisley Alexandra</div>
+    <div class="text">
+        Aunque la distancia sea grande,<br>
+        el destino nunca será un problema para llegar a ti.<br><br>
+        Cada palabra de cada día es como la promesa que doy hacia ti,<br>
+        y esa es la manera en la que doy mis esfuerzos de estar contigo.<br><br>
+        Por eso te deseo lo mejor para ti como a tu familia,<br>
+        y que cada día cuente como algo especial,<br>
+        como lo haces en estos momentos.
+    </div>
+    <div class="from">att. Jhon Rumaldo Velasquez</div>
+</div>
+
+<div class="hint">Toca la pantalla</div>
+
+<audio id="music" loop>
+    <source src="tu-y-yo.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+const music=document.getElementById("music");
+const couple=document.getElementById("couple");
+const card=document.getElementById("card");
+
+let started=false;
+let cardOpened=false;
+
+function resize(){
+    canvas.width=innerWidth;
+    canvas.height=innerHeight;
+}
+resize();
+addEventListener("resize",resize);
+
+const sparks=[];
+for(let i=0;i<80;i++){
+    sparks.push({
+        x:Math.random()*innerWidth,
+        y:Math.random()*innerHeight,
+        r:Math.random()*2+1,
+        v:Math.random()*0.5+0.2,
+        a:Math.random()
+    });
+}
+
+function drawSparks(){
+    sparks.forEach(s=>{
+        s.y-=s.v;
+        if(s.y<0) s.y=canvas.height;
+        ctx.fillStyle=`rgba(255,200,255,${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fill();
+    });
+}
+
+function drawHeart(x,y){
+    ctx.fillStyle="rgba(255,120,180,.9)";
+    ctx.beginPath();
+    ctx.arc(x-6,y,6,0,Math.PI*2);
+    ctx.arc(x+6,y,6,0,Math.PI*2);
+    ctx.moveTo(x-12,y);
+    ctx.lineTo(x,y+14);
+    ctx.lineTo(x+12,y);
+    ctx.fill();
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawSparks();
+    requestAnimationFrame(animate);
+}
+animate();
+
+function tap(x,y){
+    drawHeart(x,y);
+
+    if(!started){
+        started=true;
+        music.play().catch(()=>{});
+        couple.classList.add("show");
+
+        setTimeout(()=>{
+            card.classList.add("show");
+            cardOpened=true;
+        },2500);
+
+        return;
+    }
+}
+
+addEventListener("click",e=>tap(e.clientX,e.clientY));
+addEventListener("touchstart",e=>{
+    const t=e.touches[0];
+    tap(t.clientX,t.clientY);
+});
+</script>
+
+</body>
+</html>
